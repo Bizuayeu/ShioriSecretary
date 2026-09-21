@@ -4,6 +4,57 @@
 
 > **ShioriSecretary** — Claude のモデル（Opus/Fable/Mythos）に挟む"魔法の栞"。モデルに秘書を授ける、サブスクだけ・専用サーバ不要のサーバーレス秘書エージェントの変更履歴。
 
+## [1.18.0] - 2026-09-21 — 人は増える（individuals を全文から一人一行の索引へ）
+
+`orientation` の individuals は v1.9.0 で「1 レコードが長い」側と読んで cap（`--individuals-cap`）を
+当てた表だった。だが cap が効くのは **1 レコードの長さ**だけで、**件数**には効かない——全文 JSON は
+1 件ごとにキー名・インデント・timestamps・空配列の骨格を運ぶので、cap を 0 まで下げても出力は
+人数に比例して伸びる。関係者が増えるほど起動時 digest が育ち、警告閾値（25,600 バイト）を
+静かに越える構造だった。v1.10.0 の「蓋の無い表は消えた」は、この表の**件数**については
+成り立っていない。処方を subjects / steps と同じ索引へ移す。
+
+### Changed
+
+- **`orientation` の individuals を一人一行の索引へ** — 列は
+  `uuid | display_name | role | status | chat | honorific | tone | category | priority_bias |
+  taboo_topics | shared_with | relationship_label | context_notes`。載せる基準は二つ:
+  **着信から個票を引く鍵**（`uuid` は先頭に置き `get --key` へそのまま写せる形、`chat` は
+  `tg:<id>/line:<id>`）と、**個票を引く前でも外してはならない応対の制約**（honorific / tone /
+  taboo_topics / shared_with）。timestamps は載せない。空は `-`、リストは `/` 連結、自由記述の
+  改行は空白へ畳む（行が割れると索引として読めなくなる）。件数絞りは付けない——「誰と」の
+  一覧から行を落とすと、着信した相手に辿り着けなくなる（subjects と同じ理由）。
+  既定出力のスナップショットは、この 1 セクションだけを**意図的に**動かした
+- **`--individuals-cap` は引数名を保ち、意味を「索引行の context_notes 頭の幅」へ移した**
+  （未指定なら 120 バイト）。引数名を変えると、この引数を渡している登録済みの routine body が
+  argparse エラー（exit 2）で止まり、再登録まで秘書が起動時の記憶を読めなくなる。本体の更新は
+  次の clone / プラグイン更新で届き、body の更新は再登録まで届かない——この時間差を引数の
+  互換で吸収した
+- **`context_notes` の全文の読み筋** — 索引には頭だけが載る。続きは応答前の
+  `individuals get --key <uuid>`（ROUTINE_PROMPT Step 5 の既存手順）が引く
+
+**互換性**: CLI の引数名・exit code は不変。変わるのは `## individuals` 節の**出力の形**と、
+`--individuals-cap` 未指定時に蓋が掛かる点の二つ。
+
+> **既存ユーザーの移行手順**: (a) コードは次回の clone / プラグイン更新から有効になる。
+> (b) **`--individuals-cap` を渡している cloud routine の body はそのまま動く**——引数名を
+> 保ったので再登録は必須ではない（意味は「索引行の `context_notes` 頭の幅」に変わる）。
+> ROUTINE_PROMPT の individuals の読み方の注記は、再登録した時に届く。
+> (c) **individuals の全文が要る場面は `individuals get --key <uuid>` で引く**——索引に
+> 載らないのは `context_notes` の続きと timestamps だけで、消えたわけではない。
+> (d) 既定出力の `## individuals` 節は JSON 配列でなく索引行になる——**この節を機械で
+> パースしていた場合は `individuals list` へ移す**（`list` の出力は変わっていない）。
+> (e) 蓋が新たに掛かる分 digest は縮む。幅を変えたいときは `--individuals-cap` を
+> 校正する（値は各自の母集団で決まるため、本リポは値を配らない）。
+
+### Docs
+
+- DESIGN §3.12 の 8 行表・有界式・実装写像（cap 側 3 表／索引側 5 表）と、蓄積側と並べた
+  対応表を更新。「individuals を索引へ移した」の段に判断の根拠を置いた
+- SKILL.md / README.md の `orientation` 行、STRUCTURE.md、ROUTINE_PROMPT Step 5、
+  `orientation --help`
+- DESIGN §3.12 に残っていた母体運用の実測値（表のサイズ・件数・再発した枠数・床のバイト数）を
+  一般形へ置き換えた。閾値 25,600 の出所（退避が起きた実測境界）は定数の根拠なので残している
+
 ## [1.17.0] - 2026-09-12 — 監査証跡と採択済みの読み口を揃える（成果物索引と knowledge の検索口）
 
 tasks の `notes` は追記のみで撤回を書かない**監査証跡**なので、置き換えられた基準が断定形のまま

@@ -4,6 +4,69 @@ All notable changes are recorded in this file. The format follows [Keep a Change
 
 > **ShioriSecretary** — a "magic bookmark" you slip into a Claude model (Opus/Fable/Mythos). The changelog of a serverless secretary agent that grants a secretary to any Claude model — subscription-only, no dedicated server required.
 
+## [1.18.0] - 2026-09-21 — people accumulate (individuals moves from full text to a one-line-per-person index)
+
+The individuals section of `orientation` was a table that v1.9.0 read as the "a single record is
+long" side and fitted with a cap (`--individuals-cap`). But a cap bites only on **the length of a
+single record**, never on **the count** — the full JSON carries the skeleton (key names,
+indentation, timestamps, empty arrays) once per record, so even with the cap driven down to 0 the
+output still grows in proportion to the number of people. The more contacts accumulate, the more
+the startup digest grows, silently crossing the warning threshold (25,600 bytes). The v1.10.0
+claim that "the tables with no lid are gone" did not hold for **the count** of this table. The
+prescription moves to the same index used by subjects / steps.
+
+### Changed
+
+- **The individuals section of `orientation` becomes a one-line-per-person index** — the columns
+  are `uuid | display_name | role | status | chat | honorific | tone | category | priority_bias |
+  taboo_topics | shared_with | relationship_label | context_notes`. Two criteria decide what is
+  carried: **the keys for pulling the individual record from an incoming message** (`uuid` is
+  placed first so it can be copied straight into `get --key`; `chat` is `tg:<id>/line:<id>`) and
+  **the constraints on how to respond that must not be dropped even before the record is pulled**
+  (honorific / tone / taboo_topics / shared_with). Timestamps are not carried. An unset cell
+  shows as `-`, lists are joined with `/`, and newlines in free text are folded to spaces (a row
+  that breaks is no longer readable as an index). There is no count narrowing — dropping a row
+  from the "with whom" list means no longer being able to reach the person who just wrote in
+  (the same reason as subjects). The default-output snapshot was moved **deliberately**, and only
+  for this one section
+- **`--individuals-cap` keeps its name and moves its meaning to "the head width of `context_notes`
+  on the index row"** (120 bytes when unset). Renaming the argument would stop a registered
+  routine body that passes it with an argparse error (exit 2), leaving the secretary unable to
+  read its startup memory until re-registration. The code arrives with the next clone / plugin
+  update while a body update only arrives on re-registration — the argument's compatibility
+  absorbs that lag
+- **The reading path for the full `context_notes`** — only the head is carried on the index. The
+  rest comes from `individuals get --key <uuid>` before responding (the existing step in
+  ROUTINE_PROMPT Step 5)
+
+**Compatibility**: the CLI argument names and exit codes are unchanged. What changes is **the
+shape of the `## individuals` output** and the fact that a lid now applies when
+`--individuals-cap` is unset.
+
+> **Migration for existing users**: (a) the code takes effect from your next clone / plugin
+> update. (b) **a cloud routine body that passes `--individuals-cap` keeps working** — the
+> argument name was preserved, so re-registration is not required (its meaning becomes "the head
+> width of `context_notes` on the index row"). The note on how to read individuals in
+> ROUTINE_PROMPT arrives when you do re-register. (c) **when you need an individual in full, pull
+> it with `individuals get --key <uuid>`** — what the index leaves out is the rest of
+> `context_notes` and the timestamps, and neither is gone. (d) the `## individuals` section of
+> the default output is no longer a JSON array but index rows — **if you were parsing that
+> section by machine, move to `individuals list`** (its output is unchanged). (e) the digest
+> shrinks by the newly applied lid; to change the width, calibrate `--individuals-cap` (the value
+> is decided by your own population, so this repo ships none).
+
+### Docs
+
+- Updated the 8-row table, the boundedness formula, and the implementation mapping (3 capped
+  tables / 5 index-side tables) in DESIGN §3.12, along with the table paired with the
+  accumulation side. The reasoning lives in the "Moving individuals to an index" entry
+- SKILL_en.md / README_en.md `orientation` rows, STRUCTURE_en.md, ROUTINE_PROMPT_en Step 5, and
+  `orientation --help`
+- Replaced the upstream deployment's measured figures that had lingered in DESIGN §3.12 (table
+  sizes, record counts, the number of windows the failure recurred in, the byte size of the floor)
+  with general statements. The source of the 25,600 threshold (the measured boundary at which
+  diversion occurs) stays, since it is what the constant rests on
+
 ## [1.17.0] - 2026-09-12 — aligning the reading paths of the audit trail and of what was adopted (a deliverables index and a search mouth for knowledge)
 
 The `notes` of a task are append-only and never record a retraction, so a criterion that has been
