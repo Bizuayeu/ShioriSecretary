@@ -116,7 +116,7 @@ ShioriSecretary/
 │   │   ├── download_authorized_media.py / render_authorized_media.py
 │   │   ├── knowledge_search.py # read-only search over knowledge (NFKC- and case-insensitive substring matching, AND/OR; the already-recorded check, v1.17.0)
 │   │   ├── manage_registry.py # registry CRUD UseCase
-│   │   ├── orientation.py    # projection for the startup digest (a prescription per table: caps on the long-text field for the 3 capped tables, one-line indexes and count narrowing for the 5 index-side tables, category/subject narrowing, notes tail, handoff selection, last-confirmed-outbound line [a WAL projection], the artifacts index [grouped by the task id token in the path, active groups only, v1.17.0], DESIGN §3.12)
+│   │   ├── orientation.py    # projection for the startup digest (a prescription per table: caps on the long-text field for the 1 capped table, one-line indexes and count narrowing for the 7 index-side tables, category/subject narrowing, notes tail, handoff selection, last-confirmed-outbound line [a WAL projection], the artifacts index [grouped by the task id token in the path, active groups only, v1.17.0], DESIGN §3.12)
 │   │   ├── registry_sync.py  # git persistence of registries (event-driven commit&push via GitSyncPort, DESIGN §3.6)
 │   │   └── wal.py            # WAL UseCase (AppendWalIntent / PushWalLog / RedoPendingIntents [validate injected as a required argument; a failed intent is quarantined as dead] / SettleOutboundIntent / DropDeadIntent)
 │   ├── adapters/

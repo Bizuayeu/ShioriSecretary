@@ -4,6 +4,82 @@ All notable changes are recorded in this file. The format follows [Keep a Change
 
 > **ShioriSecretary** — a "magic bookmark" you slip into a Claude model (Opus/Fable/Mythos). The changelog of a serverless secretary agent that grants a secretary to any Claude model — subscription-only, no dedicated server required.
 
+## [1.19.0] - 2026-09-25 — understanding grows (profile / abilities move from full text to a one-line index)
+
+The profile / abilities sections of `orientation` still carried the same misreading that v1.18.0
+corrected for individuals. profile sat on the cap (`--profile-cap`) side on the assumption of a
+single principal record, but the P axis is a table that grows as person understanding deepens, so
+its count grows. abilities grows in count too as abilities are added. On top of that, a cap binds
+only one field, `content` / `guidance`, while the remaining fields (`traits[]` / `sources[]` /
+`trigger` / `related` / timestamps) and the JSON skeleton pass straight through — even the rendered
+length of a single record had no upper bound, so the startup digest grew in proportion to the count
+and silently crossed the warning threshold (25,600 bytes). The prescription moves to the same
+one-line index individuals uses.
+
+### Changed
+
+- **The profile / abilities sections of `orientation` become one-line indexes** — the columns were
+  chosen by the same rule as individuals (the keys for pulling the individual record, and the
+  columns needed even before it is pulled).
+  - profile: `id | subject | method | traits | content`. `traits` are the characteristic tags
+    pulled to tune responses, so they are carried in full (on a par with individuals'
+    taboo_topics). `sources` (a pointer to provenance) and the timestamps sit on the
+    `profile get --key` side
+  - abilities: `id | name | trigger | skill_path | guidance`. `trigger` is the invocation signal,
+    so it is carried in full. `related` and the timestamps sit on the `abilities get --key` side
+  - The heading reads `## profile (N records, index: <columns> (head W bytes); full record:
+    profile get --key <id>)` (abilities has the same shape). Rows are ordered ascending by the key
+    (id), with no count narrowing. The default-output snapshot was moved **deliberately**, and
+    only for these two sections
+- **`--profile-cap` / `--abilities-cap` keep their names and move their meaning to "the head width
+  of `content` / `guidance` on the index row"** (120 bytes when unset = a change from "full text
+  when unset"). The reason is the same as for `--individuals-cap` in v1.18.0: not to stop a
+  registered routine body that passes these arguments with an argparse error (exit 2)
+- The cell formatting of index rows (`-` for empty, newlines folded to spaces, lists joined with
+  `/`) moved into functions shared with individuals. The list columns of individuals
+  (taboo_topics / shared_with) now also fold newlines inside an element
+- goals stays on the cap side (`--goals-cap`, full text when unset). Until it holds real data, its
+  index columns cannot be chosen from measurement (a `cc-defer` on `_CAP_FIELDS`; the promotion
+  condition is measuring in a window where goals holds real data)
+
+**Compatibility**: the CLI argument names and exit codes are unchanged. What changes is **the shape
+of the `## profile` / `## abilities` output** and the fact that a lid now applies when
+`--profile-cap` / `--abilities-cap` is unset. Note that **the columns carried in full (traits,
+trigger) are not bounded** — only the one truncated column has an upper limit; the growth did not
+disappear, its slope came down.
+
+> **Migration for existing users**: (a) the code takes effect from your next clone / plugin
+> update. (b) **a cloud routine body that passes `--profile-cap` / `--abilities-cap` keeps working
+> without re-registration** — the argument names were preserved, so only their meaning changes to
+> "the head width of `content` / `guidance` on the index row". The notes in ROUTINE_PROMPT on how to
+> read profile / abilities arrive when you do re-register. (c) **if you do not pass them, the
+> default changes from full text to the first 120 bytes** (the digest shrinks accordingly); to
+> change the width, calibrate the two arguments (the values are decided by your own population, so
+> this repo ships none). (d) **when you need a record in full, pull it with
+> `profile get --key <id>` / `abilities get --key <id>`** — what the index leaves out is the rest of
+> `content` / `guidance`, `sources` / `related`, and the timestamps, and none of it is gone. (e) the
+> `## profile` / `## abilities` sections of the default output are no longer JSON arrays but index
+> rows — **if you were parsing those sections by machine, move to `profile list` /
+> `abilities list`** (their output is unchanged). If you were parsing the individuals index rows by
+> machine, note that newlines inside elements of taboo_topics / shared_with are now folded to
+> spaces.
+
+### Docs
+
+- Updated DESIGN §3.12: the table paired with the accumulation side, the exception to "no lid by
+  default" (the three index-row head widths), the boundedness formula, the 8-row table (profile /
+  abilities moved to the index side, goals kept with its reason), and the implementation mapping
+  (`_CAP_FIELDS` 1 table / `_INDEXED_SMALL_TABLES` 3 tables / the branch 4 tables). The reasoning
+  lives in the "Moving profile / abilities to an index as well" entry
+- Updated ROUTINE_PROMPT_en Step 5: the lead sentence of item 10 ("the full text of the small tables
+  (goals), the one-line indexes of individuals / abilities / profile"), the abilities / profile
+  items, the description of the code defaults (the index-row head widths are 120, `--goals-cap` and
+  the latest knobs have no lid), and the reading-path paragraph. The reading-path paragraph still
+  counted individuals on the "truncated by a cap" side after v1.18.0, so it now lists it on the
+  index side
+- SKILL_en.md / README_en.md `orientation` rows, STRUCTURE_en.md (1 capped table / 7 index-side
+  tables), and `orientation --help`
+
 ## [1.18.0] - 2026-09-21 — people accumulate (individuals moves from full text to a one-line-per-person index)
 
 The individuals section of `orientation` was a table that v1.9.0 read as the "a single record is

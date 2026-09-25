@@ -4,6 +4,64 @@
 
 > **ShioriSecretary** — Claude のモデル（Opus/Fable/Mythos）に挟む"魔法の栞"。モデルに秘書を授ける、サブスクだけ・専用サーバ不要のサーバーレス秘書エージェントの変更履歴。
 
+## [1.19.0] - 2026-09-25 — 理解は育つ（profile / abilities を全文から一行索引へ）
+
+`orientation` の profile / abilities には、v1.18.0 の individuals と同じ誤読が残っていた。profile は
+「principal 1 件」の前提で cap（`--profile-cap`）側に置かれていたが、P 軸は人物理解が深まるほど
+育つ表で、件数が増える。abilities も能力を足すほど件数が増える。しかも cap が縛るのは `content` /
+`guidance` の 1 フィールドだけで、残りのフィールド（`traits[]` / `sources[]` / `trigger` / `related` /
+timestamps）と JSON の骨格は素通りする——1 レコードの描画長にも上限が無く、件数に比例して起動時
+digest が育ち、警告閾値（25,600 バイト）を静かに越える構造だった。処方を individuals と同じ一行索引へ移す。
+
+### Changed
+
+- **`orientation` の profile / abilities を一行索引へ** — 列は individuals と同じ基準で選んだ
+  （個票を引く鍵と、個票を引く前でも要る列）。
+  - profile: `id | subject | method | traits | content`。`traits` は応答調整に引く特性タグなので
+    全量載せる（individuals の taboo_topics と同格）。`sources`（出所のポインタ）と timestamps は
+    `profile get --key` の側に置く
+  - abilities: `id | name | trigger | skill_path | guidance`。`trigger` は発動シグナルなので全量載せる。
+    `related` と timestamps は `abilities get --key` の側に置く
+  - 見出しは `## profile (N records, index: <列> (head W bytes); full record: profile get --key <id>)`
+    （abilities も同型）。並びは鍵（id）の昇順で、件数絞りは付けない。既定出力のスナップショットでは、
+    この 2 セクションだけを**意図的に**動かした
+- **`--profile-cap` / `--abilities-cap` は引数名を保ち、意味を「索引行の `content` / `guidance` 頭の幅」へ移した**
+  （未指定なら 120 バイト＝「未指定なら全文」から変わる）。理由は v1.18.0 の `--individuals-cap` と
+  同じで、この引数を渡している登録済みの routine body を argparse エラー（exit 2）で止めないため
+- 索引行のセル整形（空は `-`・改行を空白へ畳む・リストの `/` 連結）を individuals と共用の関数へ寄せた。
+  individuals のリスト列（taboo_topics / shared_with）も要素内の改行を畳むようになった
+- goals は cap 側（`--goals-cap`、未指定なら全文）に残した。実データが無いうちは、索引の列を実測から
+  選べないため（`_CAP_FIELDS` に `cc-defer`。昇格の条件は、goals に実データが入った枠で実測すること）
+
+**互換性**: CLI の引数名・exit code は不変。変わるのは `## profile` / `## abilities` 節の**出力の形**と、
+`--profile-cap` / `--abilities-cap` 未指定時に蓋が掛かる点の二つ。なお**全量で載せる列（traits・trigger）は
+有界ではない**——上限を持つのは丸めた 1 列だけで、伸びが消えたのではなく傾きが下がった。
+
+> **既存ユーザーの移行手順**: (a) コードは次回の clone / プラグイン更新から有効になる。
+> (b) **`--profile-cap` / `--abilities-cap` を渡している cloud routine の body は、再登録不要でそのまま動く**——
+> 引数名を保ったので、意味が「索引行の `content` / `guidance` 頭の幅」に変わるだけである。
+> ROUTINE_PROMPT の profile / abilities の読み方の注記は、再登録した時に届く。
+> (c) **渡していない場合、既定が全文から頭 120 バイトに変わる**（digest はその分縮む）。幅を変えたい
+> ときは両引数を校正する（値は各自の母集団で決まるため、本リポは値を配らない）。
+> (d) **全文が要る場面は `profile get --key <id>` / `abilities get --key <id>` で引く**——索引に
+> 載らないのは `content` / `guidance` の続き、`sources` / `related`、timestamps だけで、消えたわけではない。
+> (e) 既定出力の `## profile` / `## abilities` 節は JSON 配列でなく索引行になる——**この節を機械で
+> パースしていた場合は `profile list` / `abilities list` へ移す**（`list` の出力は変わっていない）。
+> individuals の索引行を機械でパースしていた場合は、taboo_topics / shared_with の要素内の改行が
+> 空白へ畳まれるようになった点に注意する。
+
+### Docs
+
+- DESIGN §3.12 に次の更新を入れた: 蓄積側と並べた対応表、「既定は蓋なし」の例外（索引行の頭の幅 3 つ）、
+  有界式、8 行表（profile / abilities を索引側へ、goals は据置の理由つき）、実装の写像
+  （`_CAP_FIELDS` 1 表／`_INDEXED_SMALL_TABLES` 3 表／分岐 4 表）。判断の根拠は
+  「profile / abilities も索引へ移した」の段に置いた
+- ROUTINE_PROMPT Step 5 に次の更新を入れた: 項目 10 の見出し文（「小表（goals）の全文・individuals /
+  abilities / profile の一行索引」）、abilities / profile の項目、コード既定の記述（索引行の頭の幅は 120、
+  `--goals-cap` と latest 系は蓋なし）、読み筋の段。読み筋の段は v1.18.0 の後も individuals を
+  「cap で丸めた」側に数えていたので、索引側へ直した
+- SKILL.md / README.md の `orientation` 行、STRUCTURE.md（cap 側 1 表／索引側 7 表）、`orientation --help`
+
 ## [1.18.0] - 2026-09-21 — 人は増える（individuals を全文から一人一行の索引へ）
 
 `orientation` の individuals は v1.9.0 で「1 レコードが長い」側と読んで cap（`--individuals-cap`）を
