@@ -79,6 +79,9 @@ disappear, its slope came down.
   index side
 - SKILL_en.md / README_en.md `orientation` rows, STRUCTURE_en.md (1 capped table / 7 index-side
   tables), and `orientation --help`
+- Aligned the digest-side table in DESIGN_en §3.5 with the Japanese edition. Since v1.10.0 its lead sentence
+  still said "a per-table cap knob" and its last row was still the merged `GOALS / STEPS | None`, missing the
+  three rows GOALS / STEPS / SUBJECTS
 
 ## [1.18.0] - 2026-09-21 — people accumulate (individuals moves from full text to a one-line-per-person index)
 

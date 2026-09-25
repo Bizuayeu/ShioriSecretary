@@ -61,6 +61,8 @@ digest が育ち、警告閾値（25,600 バイト）を静かに越える構造
   `--goals-cap` と latest 系は蓋なし）、読み筋の段。読み筋の段は v1.18.0 の後も individuals を
   「cap で丸めた」側に数えていたので、索引側へ直した
 - SKILL.md / README.md の `orientation` 行、STRUCTURE.md（cap 側 1 表／索引側 7 表）、`orientation --help`
+- DESIGN_en §3.5 の digest 側の対応表を日本語版に揃えた。v1.10.0 以来、導入文が「表ごとの cap ノブ」のまま、
+  最終行が `GOALS / STEPS | None` の合併行のままで、GOALS / STEPS / SUBJECTS の 3 行が欠けていた
 
 ## [1.18.0] - 2026-09-21 — 人は増える（individuals を全文から一人一行の索引へ）
 

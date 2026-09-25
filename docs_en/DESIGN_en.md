@@ -102,7 +102,7 @@ The "**when and at what granularity to partition/archive**" of anti-bloat is the
 | **ABILITIES** | **Category partitioning** (no Archive, same shape as KNOWLEDGE) | A capability catalog is also accumulative in essence (not discarded). The partitioning unit/key is defined by the agent when needed (the JSON flexibility of §3.2) |
 | **SUBJECTS** | Neither partitioned nor archived (retired via `status=deprecated`) | A vocabulary table is **designed not to grow in record count** (grow it in depth, not in width). Deleting an entry would make the subjects of past records unreadable, so retirement is a status, not a deletion |
 
-**The bloat of accumulation and the bloat of the digest are different problems** (the table above is the former). For the latter——the startup orientation output growing into the diversion range——the remedy is a **per-table cap knob**. The knobs land on the "tables with no lid":
+**The bloat of accumulation and the bloat of the digest are different problems** (the table above is the former). For the latter——the startup orientation output growing into the diversion range——the remedy is **a prescription per table**, and since v1.10.0 all 8 tables have one (**the SSoT for which table gets which prescription is the 8-row table in §3.12**; the table below only lines them up against the accumulation-side table above):
 
 | Registry table | Narrowing on the digest side | What it lands on |
 |---|---|---|
@@ -111,7 +111,9 @@ The "**when and at what granularity to partition/archive**" of anti-bloat is the
 | **PROFILE** | `--profile-cap` (has no count narrowing; bounded by indexing, v1.19.0) | the head width of `content` on the index row (it is the list of person understanding, so the population is not reduced) |
 | **ABILITIES** | `--abilities-cap` (has no count narrowing; bounded by indexing, v1.19.0) | the head width of `guidance` on the index row (it is the capability catalog, so the population is not reduced) |
 | **INDIVIDUALS** | `--individuals-cap` (has no count narrowing; bounded by indexing, v1.18.0) | the head width of `context_notes` on the index row (it is the "with whom" list, so the population is not reduced) |
-| **GOALS / STEPS** | None | Add the same shape once they bloat (no anticipation) |
+| **GOALS** | `--goals-cap` | `notes` (v1.10.0) |
+| **STEPS** | `--steps-latest` | The number of index lines (v1.10.0; `notes` was never included) |
+| **SUBJECTS** | Has no count narrowing (bounded by indexing, v1.10.0) | The width of the `note` column (it is the list for choosing a subject, so the population is not reduced) |
 
 A cap lands on **exactly one dominant long-text field per table** and never breaks the JSON structure of a record——this preserves the reading path "even when truncated, the individual record can be retrieved in full with `get --key`." The truncation convention (UTF-8 bytes, character boundaries, the marker inside the width, non-positive = drop everything) is shared with the width knobs (§3.12). **The default is every knob unset = no lid** (full text, all records); the values to narrow to are decided from measurements on your own data (the self-reported size in §3.12). **The exceptions are the three index-row head widths (`--individuals-cap` / `--profile-cap` / `--abilities-cap`): even when unset, `context_notes` / `content` / `guidance` are truncated to their first 120 bytes** (individuals moved to the index side in v1.18.0, profile / abilities in v1.19.0; the full text is at each table's `get --key`). `--goals-cap` and the latest knobs stay unset = full text, all records.
 
