@@ -4,6 +4,15 @@
 
 > **ShioriSecretary** — Claude のモデル（Opus/Fable/Mythos）に挟む"魔法の栞"。モデルに秘書を授ける、サブスクだけ・専用サーバ不要のサーバーレス秘書エージェントの変更履歴。
 
+## [1.19.1] - 2026-09-29 — 推奨モデルを Opus 5.5 へ
+
+### Changed
+
+- **`docs/ROUTINE_PROMPT.md` の推奨モデルを `claude-opus-5` から `claude-opus-5-5` へ**（任意の欄）。
+  Opus 5.5 は effort の既定が `medium`（Opus 5 は `high`）。effort を指定したいときは、routine が使う
+  クラウド環境の Environment variables に `CLAUDE_CODE_EFFORT_LEVEL` を置く。複数リポを clone する
+  セッションはリポの `.claude/settings.json` を読まないため、そこに書いても効かない
+
 ## [1.19.0] - 2026-09-25 — 理解は育つ（profile / abilities を全文から一行索引へ）
 
 `orientation` の profile / abilities には、v1.18.0 の individuals と同じ誤読が残っていた。profile は

@@ -4,6 +4,16 @@ All notable changes are recorded in this file. The format follows [Keep a Change
 
 > **ShioriSecretary** — a "magic bookmark" you slip into a Claude model (Opus/Fable/Mythos). The changelog of a serverless secretary agent that grants a secretary to any Claude model — subscription-only, no dedicated server required.
 
+## [1.19.1] - 2026-09-29 — recommend Opus 5.5
+
+### Changed
+
+- **`docs_en/ROUTINE_PROMPT_en.md` now recommends `claude-opus-5-5` instead of `claude-opus-5`** (optional field).
+  Opus 5.5 defaults to `medium` effort (Opus 5 defaulted to `high`). To set effort, put
+  `CLAUDE_CODE_EFFORT_LEVEL` in the Environment variables of the cloud environment the routine uses.
+  A session that clones several repositories does not read their `.claude/settings.json`, so setting it
+  there has no effect
+
 ## [1.19.0] - 2026-09-25 — understanding grows (profile / abilities move from full text to a one-line index)
 
 The profile / abilities sections of `orientation` still carried the same misreading that v1.18.0
