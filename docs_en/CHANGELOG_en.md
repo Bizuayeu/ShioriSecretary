@@ -4,6 +4,22 @@ All notable changes are recorded in this file. The format follows [Keep a Change
 
 > **ShioriSecretary** — a "magic bookmark" you slip into a Claude model (Opus/Fable/Mythos). The changelog of a serverless secretary agent that grants a secretary to any Claude model — subscription-only, no dedicated server required.
 
+## [1.19.2] - 2026-12-11 — cron examples in UTC
+
+### Fixed
+
+- **The cron example for "9-to-5" working hours is now in UTC** (`0 9-16 * * 1-5` → `0 0-7 * * 1-5`).
+  The cloud routine's cron is in UTC, but the examples in `README_en.md`, `docs_en/ROUTINE_PROMPT_en.md` and
+  `skills/shiori-secretary/SKILL_en.md` wrote JST hours as is. They now say "cron is in UTC" with the JST
+  mapping, matching the working-hours table in `docs_en/SETUP_en.md`
+
+### Changed
+
+- Docs now match the implementation: the poll window in the README (540s → 450s), `test --text`,
+  `knowledge search --topic-width` and `wal-push --message` in the CLI table, the registry tables carried
+  in the WAL log (all 8; also the PII scope in SECURITY), SecretaryRole section names, and SKILL's
+  "ROUTINE_PROMPT Step 11" now reads "ROUTINE_PROMPT Step 5, item 11"
+
 ## [1.19.1] - 2026-09-29 — recommend Opus 5.5
 
 ### Changed

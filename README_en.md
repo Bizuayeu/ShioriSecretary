@@ -91,7 +91,7 @@ python scripts/main.py lease release
 | `SHIORI_SESSION_ID` | optional | Lease owner ID (auto-generated as uuid if omitted). Auto-exported via `source bootstrap.sh` and shared across all commands |
 | optional group for media / PDF / audio / send attachments | optional | `*_MEDIA_MAX_SIZE_BYTES` (20MB) / `*_MEDIA_RETENTION_HOURS` (24h) / `*_MEDIA_ENABLE_DOWNLOAD` (Heavy/Medium) / `*_BUNDLE_VOICE` (STT bundled) / `*_OUTBOUND_MAX_SIZE_BYTES` (50MB) / `*_PDF_IMAGE_MAX_PAGES` (20). For each default value and behavior, see the env vars table (SSoT) in [SKILL_en.md](./skills/shiori-secretary/SKILL_en.md) |
 
-> **Duration is `session_duration_sec` in config.json** (range 1–86400 seconds, required). A working window like "9-to-5" is expressed with the cloud routine's cron (e.g., `0 9-16 * * 1-5`) + duration (don't give the code a clock). The operational variables of the deadline-driven loop (`SHIORI_SESSION_DEADLINE_EPOCH` / `SHIORI_POLL_SET_SEC` / `SHIORI_POLL_BASH_TIMEOUT_MS` / `SHIORI_MAX_TURNS`) are computed from config.json and exported by `bootstrap.sh`. See [ROUTINE_PROMPT_en.md](./docs_en/ROUTINE_PROMPT_en.md) for details.
+> **Duration is `session_duration_sec` in config.json** (range 1–86400 seconds, required). A working window like "9-to-5" is expressed with the cloud routine's cron (**cron is in UTC**; e.g., `0 0-7 * * 1-5` = JST 9–16 = UTC 0–7) + duration (don't give the code a clock). The operational variables of the deadline-driven loop (`SHIORI_SESSION_DEADLINE_EPOCH` / `SHIORI_POLL_SET_SEC` / `SHIORI_POLL_BASH_TIMEOUT_MS` / `SHIORI_MAX_TURNS`) are computed from config.json and exported by `bootstrap.sh`. See [ROUTINE_PROMPT_en.md](./docs_en/ROUTINE_PROMPT_en.md) for details.
 
 ## Subcommands
 

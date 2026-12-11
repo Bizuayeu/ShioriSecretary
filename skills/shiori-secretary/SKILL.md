@@ -129,7 +129,7 @@ PDF は **常に全ページ画像化**する（テキスト層の有無を判�
 | `SHIORI_OUTBOUND_MAX_SIZE_BYTES` | optional | **送信**添付の上限（既定 50MB、Telegram bot API 上限）。超過は送信前に `AttachmentTooLargeError` で弾く（exit 2） |
 | `SHIORI_PDF_IMAGE_MAX_PAGES` | optional | PDF 受信時に `render()` が事前画像化する先頭ページ数の上限（既定 20）。超多ページの disk/トークン安全弁。21 枚目以降は `render-pdf --pages` でオンデマンド生成、`page_count` は実総数 |
 
-> **継続時間は config.json の `session_duration_sec`**（範囲 1〜86400 秒、必須・fail-fast）。勤務帯（例 9-17 時）は cloud routine の cron（`0 9-16 * * 1-5`）+ duration で表現（コードに時計を持たせない）。`/goal` deadline 駆動の運用変数（`SHIORI_SESSION_DEADLINE_EPOCH` / `SHIORI_POLL_SET_SEC` / `SHIORI_POLL_BASH_TIMEOUT_MS` / `SHIORI_MAX_TURNS`）は `bootstrap.sh` が config.json から算出して export（SSoT。`SHIORI_SESSION_DURATION_SEC` は廃止＝duration 設定値を env に出さない純2層）。`BASH_MAX_TIMEOUT_MS=600000` は `{private_dir}/.claude/settings.json`。詳細は [`ROUTINE_PROMPT.md`](../../docs/ROUTINE_PROMPT.md)。
+> **継続時間は config.json の `session_duration_sec`**（範囲 1〜86400 秒、必須・fail-fast）。勤務帯（例 9-17 時）は cloud routine の cron（cron は UTC。`0 0-7 * * 1-5` ＝ JST 9–16 時 ＝ UTC 0–7 時）+ duration で表現（コードに時計を持たせない）。`/goal` deadline 駆動の運用変数（`SHIORI_SESSION_DEADLINE_EPOCH` / `SHIORI_POLL_SET_SEC` / `SHIORI_POLL_BASH_TIMEOUT_MS` / `SHIORI_MAX_TURNS`）は `bootstrap.sh` が config.json から算出して export（SSoT。`SHIORI_SESSION_DURATION_SEC` は廃止＝duration 設定値を env に出さない純2層）。`BASH_MAX_TIMEOUT_MS=600000` は `{private_dir}/.claude/settings.json`。詳細は [`ROUTINE_PROMPT.md`](../../docs/ROUTINE_PROMPT.md)。
 
 ## Security
 

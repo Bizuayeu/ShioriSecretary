@@ -4,6 +4,20 @@
 
 > **ShioriSecretary** — Claude のモデル（Opus/Fable/Mythos）に挟む"魔法の栞"。モデルに秘書を授ける、サブスクだけ・専用サーバ不要のサーバーレス秘書エージェントの変更履歴。
 
+## [1.19.2] - 2026-12-11 — cron の例を UTC に
+
+### Fixed
+
+- **「9–17 時勤務」の cron の例を UTC に**（`0 9-16 * * 1-5` → `0 0-7 * * 1-5`）。cloud routine の cron は
+  UTC だが、`README.md`・`docs/ROUTINE_PROMPT.md`・`skills/shiori-secretary/SKILL.md` の例は JST の時刻を
+  そのまま書いていた。「cron は UTC」と JST との対応を添え、`docs/SETUP.md` の勤務帯の表とそろえた
+
+### Changed
+
+- 文書を実体に合わせた: README の poll 窓（540s → 450s）、CLI 表の `test --text`・
+  `knowledge search --topic-width`・`wal-push --message`、WAL ログに載る管理表（8 表。SECURITY の PII 範囲も）、SecretaryRole の
+  節名、SKILL の「ROUTINE_PROMPT Step 11」を「Step 5 の項目 11」に
+
 ## [1.19.1] - 2026-09-29 — 推奨モデルを Opus 5.5 へ
 
 ### Changed
